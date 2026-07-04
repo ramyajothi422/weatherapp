@@ -1,0 +1,237 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App</title>
+<style>
+/* Reset default browser spacing and set font */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+/* Center the weather app and apply background gradient */
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+    padding:20px;
+}
+
+/* Main application container styling */
+.container{
+    width:100%;
+    max-width:900px;
+    background:#fff;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Heading style */
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+/* Search box layout */
+.search-box{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:30px;
+}
+
+/* City input field styling */
+.search-box input{
+    width:300px;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:16px;
+}
+
+/* Search button styling */
+.search-box button{
+    padding:12px 20px;
+    border:none;
+    border-radius:8px;
+    background:#007bff;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+/* Search button hover effect */
+.search-box button:hover{
+    background:#0056b3;
+}
+
+/* Grid layout for weather cards */
+.weather-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+}
+
+/* Individual weather card styling */
+.card{
+    background:#f8f9fa;
+    border-radius:10px;
+    padding:20px;
+    text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Card heading style */
+.card h3{
+    color:#333;
+    margin-bottom:10px;
+}
+
+/* Card content style */
+.card p{
+    font-size:20px;
+    font-weight:bold;
+    color:#007bff;
+}
+
+/* Tablet responsive layout */
+@media(max-width:768px){
+    .weather-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+/* Mobile responsive layout */
+@media(max-width:500px){
+    
+    /* Stack search elements vertically */
+    .search-box{
+        flex-direction:column;
+    }
+
+    /* Make input field full width */
+    .search-box input{
+        width:100%;
+    }
+
+    /* Show one card per row */
+    .weather-grid{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+<body>
+<!-- Main container for the Weather App -->
+<div class="container">
+
+    <!-- Application title -->
+    <h1>🌤 Weather App</h1>
+
+    <!-- Search section for entering city name -->
+    <div class="search-box">
+
+        <!-- Input field to enter city name -->
+        <input type="text" id="city" placeholder="Enter City Name">
+
+        <!-- Button to fetch weather details -->
+        <button onclick="getWeather()">Search</button>
+    </div>
+
+    <!-- Grid layout to display weather information -->
+    <div class="weather-grid">
+
+        <!-- Card to display city name -->
+        <div class="card">
+            <h3>📍 City</h3>
+            <p id="cityName">--</p>
+        </div>
+
+        <!-- Card to display temperature -->
+        <div class="card">
+            <h3>🌡 Temperature</h3>
+            <p id="temperature">--</p>
+        </div>
+
+        <!-- Card to display weather condition -->
+        <div class="card">
+            <h3>☁ Weather Condition</h3>
+            <p id="condition">--</p>
+        </div>
+
+        <!-- Card to display humidity -->
+        <div class="card">
+            <h3>💧 Humidity</h3>
+            <p id="humidity">--</p>
+        </div>
+
+    </div>
+</div>
+<script>
+
+    // Function to fetch weather data from OpenWeatherMap API
+    async function getWeather() {
+
+    // Get the city name entered by the user and remove extra spaces
+    const city = document.getElementById("city").value.trim();
+
+    // Check if the input field is empty
+    if(city === ""){
+        alert("Please enter a city name");
+        return;
+    }
+
+    // Replace with your OpenWeatherMap API Key
+    const apiKey = "303fe7a01a19b035e6c078b865090b90";
+
+   // Construct API URL with city name and metric units
+    const url =
+    `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    try {
+
+        // Send request to the weather API
+        const response = await fetch(url); 
+
+        // Convert API response into JSON format
+        const data = await response.json();    
+
+       // Check if the city was not found
+        if(data.cod == "404"){
+            alert("City not found!");
+            return;
+        }  
+
+        // Display city name
+        document.getElementById("cityName").innerText =
+        data.name;
+
+        // Display current temperature in Celsius
+        document.getElementById("temperature").innerText =
+        data.main.temp + " °C";
+
+        // Display weather condition (Clouds, Rain, Clear, etc.)
+        document.getElementById("condition").innerText =
+        data.weather[0].main;
+
+        // Display humidity percentage
+        document.getElementById("humidity").innerText =
+        data.main.humidity + " %";
+
+    }
+    catch(error){
+        console.error(error);
+        alert("Unable to fetch weather data.");
+    }
+}
+</script>
+
+</body>
+</html>
